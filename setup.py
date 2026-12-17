@@ -1,16 +1,12 @@
 #!/usr/bin/env python
 
-import io
 import os
 import sys
-from codecs import open
 from shutil import rmtree
 
-from setuptools import setup, Command
+from setuptools import Command, setup
 
 here = os.path.abspath(os.path.dirname(__file__))
-with io.open(os.path.join(here, "README.rst"), encoding="utf-8") as f:
-    long_description = "\n" + f.read()
 
 
 class PublishCommand(Command):
@@ -37,13 +33,13 @@ class PublishCommand(Command):
         except FileNotFoundError:
             pass
 
-        self.status("Building Source and Wheel (universal) distribution...")
-        os.system("{} setup.py sdist bdist_wheel --universal".format(sys.executable))
+        self.status("Building Source and Wheel distribution...")
+        os.system("{} setup.py sdist bdist_wheel".format(sys.executable))
 
         self.status("Uploading the package to PyPi via Twine...")
         os.system("twine upload dist/*")
 
-        sys.exit()
+        raise SystemExit()
 
 
 requires = [
@@ -56,7 +52,8 @@ version = "0.6.0"
 
 
 def read(f):
-    return open(f, encoding="utf-8").read()
+    with open(os.path.join(here, f), encoding="utf-8") as fh:
+        return fh.read()
 
 
 setup(
@@ -82,6 +79,7 @@ setup(
     },
     license="ISC",
     zip_safe=False,
+    python_requires=">=3.9",
     classifiers=(
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
@@ -89,11 +87,6 @@ setup(
         "License :: OSI Approved :: ISC License (ISCL)",
         "Programming Language :: Python",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.4",
-        "Programming Language :: Python :: 3.5",
-        "Programming Language :: Python :: 3.6",
-        "Programming Language :: Python :: 3.7",
-        "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
